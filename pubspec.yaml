@@ -1,0 +1,48 @@
+﻿name: free_video
+description: "闪映 - 仿 Free 影视聚合 APP（Flutter 版）"
+publish_to: 'none'
+version: 0.0.1+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+  # 状态管理
+  flutter_riverpod: ^2.5.1
+  # 网络
+  dio: ^5.7.0
+  # 路由
+  go_router: ^14.6.2
+  # 数据序列化
+  json_annotation: ^4.9.0
+  # 本地存储
+  shared_preferences: ^2.3.3
+  # UI 工具
+  fluttertoast: ^8.2.8
+  cached_network_image: ^3.4.1
+  flutter_screenutil: ^5.9.3
+  # 工具
+  logger: ^2.5.0
+  # 视频播放
+  video_player: ^2.9.2
+  fvp: ^0.26.0
+  chewie: ^1.8.5
+  # 外部链接/分享
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.12
+  json_serializable: ^6.8.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/icons/

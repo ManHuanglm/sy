@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+    <title>Free影视 仿APP界面</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto;}
+        :root{--primary:#e64962;--text:#222;--text-gray:#777;--bg:#ffffff;--card-bg:#fff;--mask:rgba(0,0,0,0.45);}
+        body{background:#f4f4f6;color:var(--text);max-width:480px;margin:0 auto;position:relative;overflow-x:hidden;}
+        .app-container{width:100%;min-height:100vh;background:var(--bg);position:relative;}
+
+        /* 顶部头部 */
+        .app-header{display:flex;align-items:center;padding:12px 14px;gap:10px;}
+        .avatar{width:40px;height:40px;border-radius:50%;background:#ddd;flex-shrink:0;overflow:hidden;}
+        .search-bar{flex:1;height:42px;background:#f1f1f3;border-radius:22px;padding:0 16px;border:none;font-size:15px;color:#999;}
+        .header-icon{width:36px;height:36px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+        /* Banner轮播 */
+        .banner{width:calc(100% - 24px);margin:0 12px;border-radius:10px;height:180px;background:#333;color:#fff;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;margin-bottom:14px;}
+        .banner-dots{position:absolute;bottom:10px;right:14px;display:flex;gap:5px;}
+        .dot{width:7px;height:7px;border-radius:50%;background:#ffffff50;}
+        .dot.active{background:#fff;}
+
+        /* 4个快捷按钮 */
+        .quick-row{display:grid;grid-template-columns:repeat(4,1fr);padding:0 12px;margin-bottom:16px;gap:6px;}
+        .quick-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0;}
+        .quick-icon{font-size:24px;color:var(--primary);}
+        .quick-text{font-size:14px;}
+
+        /* Tab分类 */
+        .tab-group{display:flex;padding:0 12px;border-bottom:1px solid #eee;margin-bottom:12px;}
+        .tab-item{padding:10px 16px;font-size:16px;color:var(--text-gray);position:relative;cursor:pointer;}
+        .tab-item.active{color:var(--primary);font-weight:500;}
+        .tab-item.active::after{content:"";position:absolute;bottom:-1px;left:10%;width:80%;height:2px;background:var(--primary);}
+
+        /* 电影网格 */
+        .movie-grid{display:grid;grid-template-columns:repeat(2, 1fr);gap:12px;padding:0 12px;padding-bottom:80px;}
+        .movie-card{background:#fff;border-radius:6px;overflow:hidden;}
+        .card-cover{width:100%;height:220px;background:#ccc;position:relative;}
+        .card-date{position:absolute;left:6px;bottom:24px;color:#fff;font-size:13px;text-shadow:0 0 3px #000;}
+        .card-title{padding:6px 8px;font-size:14px;}
+
+        /* 底部导航 */
+        .bottom-nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;height:64px;background:#fff;display:flex;border-top:1px solid #eee;z-index:50;}
+        .nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:#888;cursor:pointer;}
+        .nav-item.active{color:var(--primary);}
+        .nav-icon{font-size:22px;}
+
+        /* =========侧边抽屉drawer======== */
+        .drawer-mask{position:fixed;inset:0;background:var(--mask);z-index:80;display:none;}
+        .drawer-mask.show{display:block;}
+        .drawer{position:fixed;top:0;left:-85%;width:85%;max-width:360px;height:100vh;background:#fff;z-index:90;transition:left .28s ease;overflow-y:auto;}
+        .drawer.show{left:0;}
+        .drawer-header{height:220px;background:#eee;position:relative;padding-top:30px;padding-left:20px;}
+        .drawer-avatar{width:70px;height:70px;border-radius:50%;background:#ddd;}
+        .drawer-name{margin-top:8px;font-size:16px;}
+        .drawer-menu{padding:14px 20px;}
+        .drawer-menu-item{display:flex;align-items:center;gap:12px;padding:14px 0;font-size:15px;border-bottom:1px solid #f2f2f2;cursor:pointer;}
+        .drawer-menu-item .i{font-size:19px;color:#555;}
+
+        /* =========弹窗Dialog======== */
+        .dialog-mask{position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:100;display:none;align-items:center;justify-content:center;padding:24px;}
+        .dialog-mask.show{display:flex;}
+        .dialog-box{width:100%;max-width:360px;background:#fff;border-radius:10px;overflow:hidden;}
+        .dialog-content{padding:20px;font-size:14px;line-height:1.6;}
+        .dialog-footer{display:flex;justify-content:flex-end;padding:10px 16px 16px;gap:14px;}
+        .dialog-btn{padding:8px 16px;border:none;background:transparent;color:#666;cursor:pointer;font-size:15px;}
+        .dialog-btn.primary{color:var(--primary);}
+
+        /* =====播放页面===== */
+        .player-page{display:none;}
+        .player-box{width:100%;height:220px;background:#000;color:#aaa;display:flex;align-items:center;justify-content:center;font-size:14px;}
+        .player-info-bar{padding:10px 14px;background:#eee;display:flex;justify-content:space-between;align-items:center;}
+        .source-tab-row{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px;}
+        .source-btn{padding:7px 14px;border:1px solid #ddd;background:#fff;border-radius:4px;cursor:pointer;}
+        .source-btn.active{border-color:var(--primary);color:var(--primary);}
+
+        /* 下拉弹出菜单 */
+        .dropdown-wrap{position:relative;display:inline-block;}
+        .dropdown-menu{position:absolute;right:0;top:100%;background:#fff;box-shadow:0 2px 10px #00000022;min-width:130px;display:none;z-index:60;}
+        .dropdown-menu.show{display:block;}
+        .dropdown-item{padding:9px 12px;font-size:14px;cursor:pointer;}
+
+        /* 设置页面、实验室、站源页面通用列表 */
+        .sub-page{display:none;padding-bottom:80px;}
+        .sub-page-header{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #eee;gap:10px;}
+        .back-btn{font-size:20px;cursor:pointer;}
+        .list-group{padding:10px 14px;}
+        .list-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #f2f2f2;}
+        .switch{width:44px;height:24px;border-radius:24px;background:#ddd;position:relative;cursor:pointer;transition:.2s;}
+        .switch.on{background:#52c41a;}
+        .switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s;}
+        .switch.on::after{left:22px;}
+        .btn-normal{border:1px solid #ccc;padding:4px 10px;border-radius:3px;background:#fff;cursor:pointer;}
+
+        /* 播放记录列表 */
+        .history-item{display:flex;gap:10px;padding:12px;border-bottom:1px solid #eee;}
+        .history-cover{width:80px;height:100px;background:#ccc;border-radius:4px;flex-shrink:0;}
+        .history-info{flex:1;font-size:14px;}
+
+        /* 页面激活 */
+        .page{display:none;}
+        .page.active{display:block;}
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- =========首页Page 首页active默认========= -->
+    <div id="page-home" class="page active">
+        <div class="app-header">
+            <div class="avatar" id="openDrawerBtn"></div>
+            <input class="search-bar" placeholder="搜电影、电视剧">
+            <div class="header-icon">☰</div>
+        </div>
+        <!-- Banner -->
+        <div class="banner">
+            <div>重温经典 畅玩无限<br> NES/FC模拟器</div>
+            <div class="banner-dots">
+                <div class="dot active"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+        <!-- 快捷4按钮 -->
+        <div class="quick-row">
+            <div class="quick-item">
+                <div class="quick-icon">⭐</div>
+                <div class="quick-text">主播</div>
+            </div>
+            <div class="quick-item">
+                <div class="quick-icon">⏱️</div>
+                <div class="quick-text">记录</div>
+            </div>
+            <div class="quick-item">
+                <div class="quick-icon">😆</div>
+                <div class="quick-text">实验室</div>
+            </div>
+            <div class="quick-item">
+                <div class="quick-icon">▦</div>
+                <div class="quick-text">发现</div>
+            </div>
+        </div>
+        <!-- Tab -->
+        <div class="tab-group">
+            <div class="tab-item active">电影</div>
+            <div class="tab-item">电视剧</div>
+            <div class="tab-item">综艺</div>
+            <div class="tab-item">动漫</div>
+        </div>
+        <!-- 电影网格 -->
+        <div class="movie-grid">
+            <div class="movie-card">
+                <div class="card-cover">
+                    <div class="card-date">2026‑02‑17</div>
+                </div>
+                <div class="card-title">镖人：风起大漠</div>
+            </div>
+            <div class="movie-card">
+                <div class="card-cover">
+                    <div class="card-date">2017‑07‑27</div>
+                </div>
+                <div class="card-title">战狼2</div>
+            </div>
+            <div class="movie-card">
+                <div class="card-cover">
+                    <div class="card-date">1983‑01‑01</div>
+                </div>
+                <div class="card-title">四渡赤水</div>
+            </div>
+            <div class="movie-card">
+                <div class="card-cover">
+                    <div class="card-date">2026‑06‑11</div>
+                </div>
+                <div class="card-title">火遮眼（普通话）</div>
+            </div>
+            <div class="movie-card">
+                <div class="card-cover">
+                    <div class="card-date">2026‑02‑04</div>
+                </div>
+                <div class="card-title">猎枭风暴</div>
+            </div>
+            <div class="movie-card">
+                <div class="card-cover">
+                    <div class="card-date">0000‑00‑00</div>
+                </div>
+                <div class="card-title">八仙</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====播放页面==== -->
+    <div id="page-player" class="page">
+        <div class="player-box">请点击下方播放列表</div>
+        <div class="player-info-bar">
+            <span>镖人：风起大漠</span>
+            <span style="color:var(--primary);cursor:pointer" id="openMoreMenu">无法播放点我 ▾</span>
+        </div>
+        <div class="dropdown-wrap">
+            <div id="parseDropdown" class="dropdown-menu">
+                <div class="dropdown-item">y解析</div>
+                <div class="dropdown-item">po解析</div>
+                <div class="dropdown-item">s解析</div>
+                <div class="dropdown-item">jn解析</div>
+                <div class="dropdown-item">li解析</div>
+            </div>
+        </div>
+        <div style="padding:8px 14px;font-weight:500;">聚合影视</div>
+        <div class="source-tab-row">
+            <button class="source-btn active">腾讯视频</button>
+            <button class="source-btn">爱奇艺</button>
+            <button class="source-btn">芒果TV</button>
+            <button class="source-btn">乐视</button>
+            <button class="source-btn">优酷</button>
+        </div>
+        <div style="padding:14px;">
+            <button id="showOperateDialog">打开操作说明弹窗</button>
+            <button id="showUpdateDialog">打开追剧更新弹窗</button>
+        </div>
+    </div>
+
+    <!-- =====设置页面==== -->
+    <div id="page-setting" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <div style="font-size:17px;">设置</div>
+        </div>
+        <div class="list-group">
+            <div class="list-row">
+                <div>当前版本<br><small style="color:#777">Free v3.6.0 a62 beta</small></div>
+                <div>点击检测版本更新</div>
+            </div>
+            <div class="list-row">
+                <div>意见反馈<br><small style="color:#777">有什么想法可以告诉我</small></div>
+            </div>
+            <div class="list-row">
+                <div>关于软件<br><small style="color:#777">开源协议</small></div>
+            </div>
+            <div class="list-row">
+                <div>免责声明</div>
+                <button class="btn-normal" id="showDisclaimer">点击查看说明</button>
+            </div>
+            <div class="list-row">
+                <div>视频设置<br>首选播放器</div>
+                <button class="btn-normal" id="showPlayerSelect">Exo播放器</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====实验室页面==== -->
+    <div id="page-lab" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <div style="font-size:17px;">实验室</div>
+        </div>
+        <div class="list-group">
+            <div style="padding:10px 0;color:#e64962;">功能</div>
+            <div class="list-row">
+                <div>运动刷步<br><small style="color:#777">支持支付宝蚂蚁森林、微信运动</small></div>
+            </div>
+            <div style="padding:10px 0;color:#e64962;">其他</div>
+            <div class="list-row">
+                <div>开发者调试<br><small style="color:#777">提示错误信息</small></div>
+                <div class="switch" id="debugSwitch"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====站源规则页面==== -->
+    <div id="page-source" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <div style="flex:1;font-size:17px;">站源规则</div>
+            <span>更新</span>
+            <span>订阅</span>
+        </div>
+        <div class="tab-group">
+            <div class="tab-item active">推荐</div>
+            <div class="tab-item">自定义</div>
+        </div>
+        <div class="list-group">
+            <div class="list-row">
+                <div>全网影视（free）<br><small>版本号:2020123</small></div>
+                <button class="btn-normal">已添加</button>
+            </div>
+            <div class="list-row">
+                <div>极速资源<br><small>版本号:20260116</small></div>
+                <button class="btn-normal">已添加</button>
+            </div>
+            <div style="padding:10px 0;">
+                <button id="showSourceImportDialog">导入/导出站源弹窗</button>
+                <button id="showSourceSubscribeDialog">站源订阅弹窗</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====直播页面==== -->
+    <div id="page-live" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <input class="search-bar" placeholder="请输入直播、主播名称">
+        </div>
+        <div class="tab-group">
+            <div class="tab-item active">推荐</div>
+            <div class="tab-item">英雄联盟</div>
+            <div class="tab-item">王者荣耀</div>
+            <div class="tab-item">穿越火线</div>
+        </div>
+        <div class="movie-grid">
+            <div class="movie-card"><div class="card-cover"></div><div class="card-title">糖兔Two</div></div>
+            <div class="movie-card"><div class="card-cover"></div><div class="card-title">MAX‑老街</div></div>
+        </div>
+    </div>
+
+    <!-- =====电视IPTV页面==== -->
+    <div id="page-tv" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <input class="search-bar" placeholder="搜电视台、频道">
+        </div>
+        <div class="tab-group">
+            <div class="tab-item active">央视</div>
+            <div class="tab-item">卫视</div>
+            <div class="tab-item">港澳台</div>
+            <div class="tab-item">影视体育</div>
+        </div>
+        <div class="list-group">
+            <div class="list-row">CCTV1</div>
+            <div class="list-row">CCTV2</div>
+            <div class="list-row">CCTV3</div>
+            <div class="list-row">CCTV4</div>
+            <div class="list-row">CCTV5</div>
+        </div>
+    </div>
+
+    <!-- =====播放记录页面==== -->
+    <div id="page-history" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <div style="flex:1;font-size:17px;">播放记录</div>
+            <span>删除</span>
+        </div>
+        <div class="history-item">
+            <div class="history-cover"></div>
+            <div class="history-info">
+                <div style="font-weight:bold;color:var(--primary)">镖人：风起大漠</div>
+                <div>观看至：爱奇艺</div>
+                <div>08月21日 12:48:31</div>
+                <div style="color:#888;font-size:12px;">全网影视（free）</div>
+            </div>
+        </div>
+        <div class="history-item">
+            <div class="history-cover"></div>
+            <div class="history-info">
+                <div style="font-weight:bold;color:var(--primary)">战狼2</div>
+                <div>观看至：腾讯视频 58%</div>
+                <div>08月21日 11:17:48</div>
+                <div style="color:#888;font-size:12px;">全网影视（free）</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====主题页面==== -->
+    <div id="page-theme" class="page sub-page">
+        <div class="sub-page-header">
+            <div class="back-btn" onclick="goBack()">←</div>
+            <div style="font-size:17px;">主题</div>
+        </div>
+        <div class="list-group">
+            <div class="list-row">
+                <div>默认白</div>
+                <button class="btn-normal">使用中</button>
+            </div>
+            <div class="list-row">
+                <div>酷安绿</div>
+                <button class="btn-normal">使用</button>
+            </div>
+            <div class="list-row">
+                <div>姨妈红</div>
+                <button class="btn-normal">使用</button>
+            </div>
+            <div class="list-row">
+                <div>哔哩粉</div>
+                <button class="btn-normal">使用</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====侧边抽屉==== -->
+    <div class="drawer-mask" id="drawerMask"></div>
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <div class="drawer-avatar"></div>
+            <div class="drawer-name">登录/注册</div>
+        </div>
+        <div class="drawer-menu">
+            <div class="drawer-menu-item" data-goto="page-history">
+                <span class="i">📋</span>
+                <span>观看记录</span>
+            </div>
+            <div class="drawer-menu-item">
+                <span class="i">🎵</span>
+                <span>音乐下载</span>
+            </div>
+            <div class="drawer-menu-item" data-goto="page-theme">
+                <span class="i">🎨</span>
+                <span>我的主题</span>
+            </div>
+            <div class="drawer-menu-item">
+                <span class="i">📤</span>
+                <span>即刻分享</span>
+            </div>
+            <div class="drawer-menu-item" data-goto="page-setting">
+                <span class="i">⚙</span>
+                <span>软件设置</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局弹窗容器 -->
+    <div class="dialog-mask" id="globalDialog">
+        <div class="dialog-box">
+            <div class="dialog-content" id="dialogContent"></div>
+            <div class="dialog-footer" id="dialogFooter"></div>
+        </div>
+    </div>
+
+    <!-- 底部导航栏 -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-page="page-home">
+            <div class="nav-icon">🏠</div>
+            <div>首页</div>
+        </div>
+        <div class="nav-item" data-page="page-live">
+            <div class="nav-icon">▦</div>
+            <div>直播</div>
+        </div>
+        <div class="nav-item" data-page="page-tv">
+            <div class="nav-icon">📺</div>
+            <div>电视</div>
+        </div>
+    </div>
+</div>
+
+<script>
+let pageStack=["page-home"];
+//页面切换
+function showPage(pageId){
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById(pageId).classList.add("active");
+    if(pageStack[pageStack.length-1]!==pageId) pageStack.push(pageId);
+}
+function goBack(){
+    if(pageStack.length>1){
+        pageStack.pop();
+        const prev=pageStack[pageStack.length-1];
+        showPage(prev);
+    }
+}
+
+//底部导航点击
+document.querySelectorAll(".nav-item").forEach(item=>{
+    item.onclick=()=>{
+        document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+        item.classList.add("active");
+        showPage(item.dataset.page);
+    }
+})
+
+//抽屉打开关闭
+const drawer=document.getElementById("drawer");
+const drawerMask=document.getElementById("drawerMask");
+document.getElementById("openDrawerBtn").onclick=()=>{
+    drawer.classList.add("show");
+    drawerMask.classList.add("show");
+}
+function closeDrawer(){
+    drawer.classList.remove("show");
+    drawerMask.classList.remove("show");
+}
+drawerMask.onclick=closeDrawer;
+
+//抽屉菜单跳转
+document.querySelectorAll(".drawer-menu-item[data-goto]").forEach(el=>{
+    el.onclick=()=>{
+        closeDrawer();
+        showPage(el.dataset.goto);
+    }
+})
+
+//下拉解析菜单
+const parseDropdown=document.getElementById("parseDropdown");
+document.getElementById("openMoreMenu").onclick=(e)=>{
+    e.stopPropagation();
+    parseDropdown.classList.toggle("show");
+}
+document.addEventListener("click",()=>parseDropdown.classList.remove("show"));
+
+//全局弹窗工具
+const dialogMask=document.getElementById("globalDialog");
+const dialogContent=document.getElementById("dialogContent");
+const dialogFooter=document.getElementById("dialogFooter");
+function openDialog(htmlContent,footerHtml){
+    dialogContent.innerHTML=htmlContent;
+    dialogFooter.innerHTML=footerHtml;
+    dialogMask.classList.add("show");
+}
+function closeDialog(){
+    dialogMask.classList.remove("show");
+}
+
+//操作说明弹窗
+document.getElementById("showOperateDialog").onclick=()=>{
+    openDialog(`
+    <h4>操作说明</h4>
+    <div style="margin-top:8px">
+    1.默认Exo播放器支持多路并发解析视频资源，遇到播放失败或者卡顿的视频资源，点击菜单可以切换解析接口。<br>
+    2.Web播放器兼容性最好，但可能会出现广告，这和free无关，通过点击底部播放按钮换解析接口。
+    </div>
+    `,`<button class="dialog-btn primary" onclick="closeDialog()">知道了</button>`)
+}
+
+//追剧更新弹窗
+document.getElementById("showUpdateDialog").onclick=()=>{
+    openDialog(`
+    <h4>追剧更新</h4>
+    <div style="margin-top:8px">爱奇艺、优酷明明有最新一集了，free还没更(⊙_⊙)?，点击确定更新至最新一集。</div>
+    `,`
+    <button class="dialog-btn" onclick="closeDialog()">取消</button>
+    <button class="dialog-btn primary" onclick="closeDialog()">确定</button>
+    `)
+}
+
+//免责声明弹窗
+document.getElementById("showDisclaimer").onclick=()=>{
+    openDialog(`
+    <h4>免责声明</h4>
+    <div style="margin-top:8px;font-size:13px;line-height:1.7;">
+本app搜索到的任何资源均来自各网站提供的公开引用资源,本app不存储、制作、上传、下载任何内容。任何单位或者个人通过本app链接到的第三方内容若无意侵犯到您的权益，请发送邮件到986483793@qq.com,在收到邮件后会尽快屏蔽相关链接及内容。
+    </div>
+    `,`<button class="dialog-btn primary" onclick="closeDialog()">确定</button>`)
+}
+
+//播放器单选弹窗
+document.getElementById("showPlayerSelect").onclick=()=>{
+    openDialog(`
+    <h4>首选播放器</h4>
+    <div style="margin:12px 0;">
+        <div style="margin-bottom:10px;"><input type="radio" checked name="player"> ExoPlayer(支持弹幕、倍速、自动下一集)</div>
+        <div><input type="radio" name="player"> WebPlayer(兼容性好、解析快)</div>
+    </div>
+    `,`<button class="dialog-btn primary" onclick="closeDialog()">确定</button>`)
+}
+
+//站源导入导出弹窗
+document.getElementById("showSourceImportDialog").onclick=()=>{
+    openDialog(`
+    <div style="font-size:16px;font-weight:500;margin-bottom:10px;">导入站源</div>
+    <div>导出全部站源</div>
+    <div style="margin-top:8px;">删除全部站源</div>
+    `,`<button class="dialog-btn primary" onclick="closeDialog()">关闭</button>`)
+}
+
+//站源订阅弹窗
+document.getElementById("showSourceSubscribeDialog").onclick=()=>{
+    openDialog(`
+    <div style="font-size:16px;font-weight:500;margin-bottom:10px;">站源订阅</div>
+    <input placeholder="输入站源的网络地址或者json数据" style="width:100%;padding:8px;border:1px solid #ddd;">
+    `,`
+    <button class="dialog-btn" onclick="closeDialog()">取消</button>
+    <button class="dialog-btn primary" onclick="closeDialog()">导入</button>
+    `)
+}
+
+//开关控件点击
+document.getElementById("debugSwitch").onclick=function(){
+    this.classList.toggle("on");
+}
+</script>
+</body>
+</html>

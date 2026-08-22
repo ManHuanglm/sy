@@ -1,0 +1,67 @@
+# analysis_options.yaml
+include: package:flutter_lints/flutter.yaml
+
+# 自定义linter规则
+linter:
+  rules:
+    # const 构造强制
+    prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_const_constructors_in_immutables: true
+
+    # 返回类型强制
+    always_declare_return_types: true
+
+    # super 参数简写
+    use_super_parameters: true
+
+    # 禁止 print，统一日志工具
+    avoid_print: true
+
+    # 无用 this
+    unnecessary_this: true
+
+    # 空安全相关
+    prefer_null_aware_operators: true
+    prefer_conditional_assignment: true
+
+    # import 规范
+    avoid_relative_lib_imports: true
+    prefer_relative_imports: false
+
+    # 格式化 & 代码风格
+    unawaited_futures: true
+    await_only_futures: true
+    camel_case_extensions: true
+    camel_case_types: true
+    constant_identifier_names: true
+    file_names: true
+    non_constant_identifier_names: true
+    prefer_final_fields: true
+    prefer_final_in_for_each: true
+    prefer_is_empty: true
+    prefer_is_not_empty: true
+    prefer_single_quotes: true
+    sort_child_properties_last: true
+    type_annotate_public_apis: true
+
+    # 关闭部分过于严格规则，团队可按需开启
+    omit_local_variable_types: false
+    lines_longer_than_80_chars: false
+
+analyzer:
+  strong-mode:
+    implicit-casts: false
+    implicit-dynamic: false
+  errors:
+    # 将警告提升为错误，提交前必须修复
+    avoid_print: error
+    always_declare_return_types: error
+    avoid_relative_lib_imports: error
+    unawaited_futures: warning
+    prefer_const_constructors: warning
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+    - "lib/generated/**"
