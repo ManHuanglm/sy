@@ -29,7 +29,7 @@ dependencies:
   logger: ^2.5.0
   # 视频播放
   video_player: ^2.9.2
-  fvp: ^0.26.0
+  fvp: ^0.38.0
   chewie: ^1.8.5
   # 外部链接/分享
   url_launcher: ^6.3.1
