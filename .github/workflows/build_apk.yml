@@ -23,6 +23,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.41.4'
 
       - name: Get Flutter version
         run: flutter --version
@@ -45,9 +46,7 @@ jobs:
           tag_name: v0.0.1
           name: Release v0.0.1
           body: |
-            ## 闪映 v0.0.1
-
-            Android APK release build.
+            sy v0.0.1 - Android APK release build
           files: build/app/outputs/flutter-apk/app-release.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
